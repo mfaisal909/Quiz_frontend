@@ -3,6 +3,10 @@ import api from './client.js';
 export const authApi = {
   login: (payload) => api.post('/auth/login', payload),
   register: (payload) => api.post('/auth/register', payload),
+  requestPasswordReset: (payload) => api.post('/auth/forgot-password', payload),
+  resendPasswordResetOtp: (payload) => api.post('/auth/forgot-password/resend', payload),
+  verifyPasswordResetOtp: (payload) => api.post('/auth/forgot-password/verify', payload),
+  resetPassword: (payload) => api.post('/auth/forgot-password/reset', payload),
   me: () => api.get('/auth/me'),
   updateProfile: (payload) => api.put('/auth/me', payload),
   changePassword: (payload) => api.put('/auth/me/password', payload)
