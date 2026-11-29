@@ -34,6 +34,21 @@ function greeting() {
   return 'Good evening';
 }
 
+let searchOptionsRequest = null;
+
+function fetchSearchOptionsOnce() {
+  if (!searchOptionsRequest) {
+    searchOptionsRequest = quizApi.searchOptions().finally(() => {
+      searchOptionsRequest = null;
+    });
+  }
+  return searchOptionsRequest;
+}
+
+function asArray(value) {
+  return Array.isArray(value) ? value : [];
+}
+
 export default function StudentDashboard() {
   const { user } = useAuth();
   const toast = useToast();
@@ -50,6 +65,8 @@ export default function StudentDashboard() {
   });
   const [loading, setLoading] = useState(true);
   const [optionsLoading, setOptionsLoading] = useState(true);
+  const [optionsError, setOptionsError] = useState('');
+  const [optionsMeta, setOptionsMeta] = useState(null);
   const [searching, setSearching] = useState(false);
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState('');
@@ -57,23 +74,27 @@ export default function StudentDashboard() {
 
   const loadOptions = useCallback(async () => {
     setOptionsLoading(true);
+    setOptionsError('');
     try {
-      const response = await quizApi.searchOptions();
-      const nextOptions = response.data.data || {};
-      setOptions({
-        semesters: nextOptions.semesters || [],
-        sections: nextOptions.sections || [],
-        subjects: nextOptions.subjects || [],
-        teachers: nextOptions.teachers || []
-      });
+      const response = await fetchSearchOptionsOnce();
+      const nextOptions = response.data?.data || {};
+      const semesters = asArray(nextOptions.semesters);
+      const sections = asArray(nextOptions.sections);
+      const subjects = asArray(nextOptions.subjects);
+      const teachers = asArray(nextOptions.teachers);
+      setOptions({ semesters, sections, subjects, teachers });
+      setOptionsMeta(response.data?.meta || null);
       setSearchForm((current) => ({
         ...current,
-        semester: current.semester || nextOptions.semesters?.[0] || '',
-        section: current.section || nextOptions.sections?.[0] || '',
-        subjectName: current.subjectName || nextOptions.subjects?.[0]?.subjectName || '',
-        teacherName: current.teacherName || nextOptions.teachers?.[0] || ''
+        semester: current.semester || semesters[0] || '',
+        section: current.section || sections[0] || '',
+        subjectName: current.subjectName || subjects[0]?.subjectName || '',
+        teacherName: current.teacherName || teachers[0] || ''
       }));
     } catch (requestError) {
+      setOptions({ semesters: [], sections: [], subjects: [], teachers: [] });
+      setOptionsMeta(null);
+      setOptionsError(getErrorMessage(requestError, 'Unable to load quiz search options.'));
       toast.error(getErrorMessage(requestError, 'Unable to load quiz search options.'));
     } finally {
       setOptionsLoading(false);
@@ -85,7 +106,7 @@ export default function StudentDashboard() {
     setError('');
     try {
       const resultResponse = await resultApi.my();
-      setResults(resultResponse.data.data.results || []);
+      setResults(asArray(resultResponse.data?.data?.results));
     } catch (requestError) {
       const message = getErrorMessage(requestError, 'Unable to load your dashboard.');
       setError(message);
@@ -101,21 +122,22 @@ export default function StudentDashboard() {
     setSearchError('');
     setSearched(true);
     const { semester, section, subjectName, teacherName, rollNumber } = searchForm;
-    if (!semester.trim() || !section.trim() || !subjectName.trim() || !teacherName.trim() || !rollNumber.trim()) {
+    const values = {
+      semester: String(semester ?? '').trim(),
+      section: String(section ?? '').trim(),
+      subjectName: String(subjectName ?? '').trim(),
+      teacherName: String(teacherName ?? '').trim(),
+      rollNumber: String(rollNumber ?? '').trim()
+    };
+    if (Object.values(values).some((value) => !value)) {
       setSearchError('Complete every academic field before searching.');
       return;
     }
 
     setSearching(true);
     try {
-      const response = await quizApi.searchAcademic({
-        semester: semester.trim(),
-        section: section.trim(),
-        subjectName: subjectName.trim(),
-        teacherName: teacherName.trim(),
-        rollNumber: rollNumber.trim()
-      });
-      setQuizzes(response.data.data.quizzes || []);
+      const response = await quizApi.searchAcademic(values);
+      setQuizzes(asArray(response.data?.data?.quizzes));
     } catch (requestError) {
       setSearchError(getErrorMessage(requestError, 'Unable to search for quizzes.'));
     } finally {
@@ -315,12 +337,13 @@ export default function StudentDashboard() {
           <Card>
             <CardHeader
               title="Find your quiz"
-              description="University and department come from your account. Enter the rest of your academic details."
+              description="University, department, and class come from your account. Choose from the academic details assigned to you."
             />
             <CardBody>
               <form onSubmit={handleSearch} className="grid gap-4 sm:grid-cols-2">
                 <Input label="University" value={user?.university || ''} readOnly hint="From your account" />
                 <Input label="Department" value={user?.department || ''} readOnly hint="From your account" />
+                <Input label="Class" value={user?.class || ''} readOnly hint="From your account" />
                 <Select
                   label="Semester"
                   value={searchForm.semester}
@@ -390,6 +413,34 @@ export default function StudentDashboard() {
                   ) : null}
                 </div>
               </form>
+              {optionsError ? (
+                <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                  <p>{optionsError}</p>
+                  <Button type="button" variant="outline" size="sm" className="mt-2" onClick={loadOptions}>
+                    Retry
+                  </Button>
+                </div>
+              ) : null}
+              {!optionsError && optionsMeta?.profileComplete === false ? (
+                <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  Complete your profile before searching:{' '}
+                  {asArray(optionsMeta.missingFields).join(', ')}.{' '}
+                  <Link className="font-semibold underline" to="/student/profile">
+                    Update profile
+                  </Link>
+                </div>
+              ) : null}
+              {!optionsError &&
+              !optionsLoading &&
+              optionsMeta?.profileComplete !== false &&
+              !options.semesters.length &&
+              !options.sections.length &&
+              !options.subjects.length &&
+              !options.teachers.length ? (
+                <div className="mt-4 rounded-lg border border-ink-200 bg-ink-50 px-3 py-2 text-sm text-ink-600">
+                  No published quizzes are assigned to your academic group yet.
+                </div>
+              ) : null}
               {searchError ? (
                 <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
                   {searchError}

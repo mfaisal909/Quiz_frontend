@@ -28,6 +28,7 @@ export default function Profile() {
     name: '',
     university: '',
     department: '',
+    class: '',
     semester: '',
     section: '',
     subjectName: '',
@@ -44,6 +45,7 @@ export default function Profile() {
       name: user?.name || '',
       university: user?.university || '',
       department: user?.department || '',
+      class: user?.class || '',
       semester: user?.semester || '',
       section: user?.section || '',
       subjectName: user?.subjectName || '',
@@ -63,6 +65,7 @@ export default function Profile() {
         department: profile.department.trim() || undefined,
         ...(user.role === 'student'
           ? {
+              class: profile.class.trim() || undefined,
               semester: profile.semester.trim() || undefined,
               section: profile.section.trim() || undefined,
               subjectName: profile.subjectName.trim() || undefined,
@@ -198,6 +201,17 @@ export default function Profile() {
                     }
                     placeholder="Software Engineering"
                   />
+                  {user?.role === 'student' ? (
+                    <Input
+                      label="Class"
+                      icon={Building2}
+                      value={profile.class}
+                      onChange={(event) =>
+                        setProfile((current) => ({ ...current, class: event.target.value }))
+                      }
+                      placeholder="3rd year"
+                    />
+                  ) : null}
                   {user?.role === 'student' ? (
                     <Input
                       label="Semester"
