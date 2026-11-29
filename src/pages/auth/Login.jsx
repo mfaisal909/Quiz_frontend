@@ -103,14 +103,6 @@ export default function Login() {
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          <div className="mt-2 flex justify-end">
-            <Link
-              to="/forgot-password"
-              className="text-xs font-semibold text-brand-600 transition hover:text-brand-700"
-            >
-              Forgot password?
-            </Link>
-          </div>
         </div>
 
         <Button type="submit" loading={loading} className="w-full" size="lg" iconRight={ArrowRight}>
