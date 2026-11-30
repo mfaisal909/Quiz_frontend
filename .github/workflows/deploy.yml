@@ -66,4 +66,8 @@ jobs:
           rsync -avz --delete \
             -e "ssh -i ~/.ssh/deploy_key -p $EC2_PORT" \
             dist/ \
+<<<<<<< HEAD
             "$EC2_USERNAME@$EC2_HOST:~/Quiz_frontend/"
+=======
+            "$EC2_USERNAME@$EC2_HOST:~/Quiz-frontend/"
+>>>>>>> 1600b527a9cbaf88793a925a8ff60121a19e13ed
