@@ -6,7 +6,7 @@ import { FullPageLoader } from './components/ui/Spinner.jsx';
 import { getHomePath } from './utils/format.js';
 import Login from './pages/auth/Login.jsx';
 import Register from './pages/auth/Register.jsx';
-import ForgotPassword from './pages/auth/ForgotPassword.jsx';
+
 import StudentDashboard from './pages/student/StudentDashboard.jsx';
 import StudentQuizzes from './pages/student/Quizzes.jsx';
 import QuizInstructions from './pages/student/QuizInstructions.jsx';
@@ -60,14 +60,7 @@ export default function App() {
           </PublicOnlyRoute>
         }
       />
-      <Route
-        path="/forgot-password"
-        element={
-          <PublicOnlyRoute>
-            <ForgotPassword />
-          </PublicOnlyRoute>
-        }
-      />
+
       <Route
         element={
           <ProtectedRoute roles={['student']}>
