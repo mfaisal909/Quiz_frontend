@@ -5,11 +5,7 @@ export const authApi = {
   register: (payload) => api.post('/auth/register', payload),
   me: () => api.get('/auth/me'),
   updateProfile: (payload) => api.put('/auth/me', payload),
-  changePassword: (payload) => api.put('/auth/me/password', payload),
-  forgotPassword: (payload) => api.post('/auth/forgot-password', payload),
-  resendOtp: (payload) => api.post('/auth/resend-otp', payload),
-  verifyOtp: (payload) => api.post('/auth/verify-otp', payload),
-  resetPassword: (payload) => api.post('/auth/reset-password', payload)
+  changePassword: (payload) => api.put('/auth/me/password', payload)
 };
 
 export const quizApi = {
