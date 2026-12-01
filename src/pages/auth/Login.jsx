@@ -104,13 +104,13 @@ export default function Login() {
             </button>
           </div>
           <div className="mt-2 flex justify-end">
-            <Link
-              to="/forgot-password"
-              className="text-sm font-semibold text-brand-600 hover:text-brand-700"
-            >
-              Forgot password?
-            </Link>
-          </div>
+  <Link
+    to="/forgot-password"
+    className="text-red-600 hover:text-red-700 text-sm font-semibold transition-colors"
+  >
+    Forgot password?
+  </Link>
+</div>
         </div>
 
         <Button type="submit" loading={loading} className="w-full" size="lg" iconRight={ArrowRight}>
