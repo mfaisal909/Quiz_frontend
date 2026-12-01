@@ -34,22 +34,26 @@ jobs:
         run: npm run build
 
       - name: Configure SSH
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_PORT: ${{ secrets.EC2_PORT }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/ec2_key
+
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2_key
           chmod 600 ~/.ssh/ec2_key
 
-          ssh-keyscan -p "${{ secrets.EC2_PORT }}" \
-            -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+          ssh-keyscan -p "$EC2_PORT" \
+            -H "$EC2_HOST" >> ~/.ssh/known_hosts
 
       - name: Upload Frontend Build to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
+          EC2_PORT: ${{ secrets.EC2_PORT }}
         run: |
-          ssh -i ~/.ssh/ec2_key \
-            -p "${{ secrets.EC2_PORT }}" \
-            "${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST }}" \
-            "mkdir -p ~/Quiz_frontend"
-
           rsync -avz --delete \
-            -e "ssh -i ~/.ssh/ec2_key -p ${{ secrets.EC2_PORT }}" \
+            -e "ssh -i ~/.ssh/ec2_key -p $EC2_PORT" \
             dist/ \
-            "${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST }}:~/Quiz_frontend/"
+            "$EC2_USERNAME@$EC2_HOST:/var/www/smartquiz/"
