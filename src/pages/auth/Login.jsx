@@ -106,7 +106,7 @@ export default function Login() {
           <div className="mt-2 flex justify-end">
   <Link
     to="/forgot-password"
-    className="text-red-600 hover:text-red-700 text-sm font-semibold transition-colors"
+    className="text-green-600 hover:text-green-700 text-sm font-semibold transition-colors"
   >
     Forgot password?
   </Link>
