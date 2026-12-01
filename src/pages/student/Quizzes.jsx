@@ -41,6 +41,11 @@ export default function StudentQuizzes() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
+  const [searchSemester, setSearchSemester] = useState('');
+  const [searchSection, setSearchSection] = useState('');
+  const [searchSubjectName, setSearchSubjectName] = useState('');
+  const [searchTeacherName, setSearchTeacherName] = useState('');
+  const [searchLoading, setSearchLoading] = useState(false);
   const [verifyOpen, setVerifyOpen] = useState(null);
   const [verifyRollNumber, setVerifyRollNumber] = useState('');
   const [verifyingQuizId, setVerifyingQuizId] = useState(null);
@@ -111,6 +116,33 @@ export default function StudentQuizzes() {
     }
   };
 
+  const onSearchQuizzes = async () => {
+    setSearchLoading(true);
+    setError('');
+    try {
+      const response = await quizApi.searchAcademic({
+        semester: searchSemester.trim() || undefined,
+        section: searchSection.trim() || undefined,
+        subjectName: searchSubjectName.trim() || undefined,
+        teacherName: searchTeacherName.trim() || undefined,
+        rollNumber: user?.rollNumber || ''
+      });
+      setQuizzes(response.data.data.quizzes || []);
+      setSelectedSubject('');
+      setSearchSemester('');
+      setSearchSection('');
+      setSearchSubjectName('');
+      setSearchTeacherName('');
+      toast.success(response.data.message || 'Quizzes found.', { title: 'Search results' });
+    } catch (requestError) {
+      const message = getErrorMessage(requestError, 'Unable to search quizzes.');
+      setError(message);
+      toast.error(message, { title: 'Search failed' });
+    } finally {
+      setSearchLoading(false);
+    }
+  };
+
   useEffect(() => {
     loadSubjects();
   }, [loadSubjects]);
@@ -130,7 +162,7 @@ export default function StudentQuizzes() {
     });
   }, [user]);
 
-  const needsProfile = Boolean(user) && (!user.university || !user.department || !user.semester || !user.section || !user.subjectName);
+  const needsProfile = Boolean(user) && (!user.university || !user.department || !user.semester || !user.section || !user.subjectName || !user.teacherName);
 
   const handleSaveProfile = async (event) => {
     event.preventDefault();
@@ -192,7 +224,7 @@ export default function StudentQuizzes() {
               <Input label="Semester" value={profileForm.semester} onChange={(event) => setProfileForm((current) => ({ ...current, semester: event.target.value }))} required />
               <Input label="Section" value={profileForm.section} onChange={(event) => setProfileForm((current) => ({ ...current, section: event.target.value }))} required />
               <Input label="Subject name" value={profileForm.subjectName} onChange={(event) => setProfileForm((current) => ({ ...current, subjectName: event.target.value }))} required />
-              <Input label="Teacher name" value={profileForm.teacherName} onChange={(event) => setProfileForm((current) => ({ ...current, teacherName: event.target.value }))} />
+              <Input label="Teacher name" value={profileForm.teacherName} onChange={(event) => setProfileForm((current) => ({ ...current, teacherName: event.target.value }))} required />
               <div className="sm:col-span-2 flex justify-end">
                 <Button type="submit" loading={savingProfile}>Save details</Button>
               </div>
@@ -308,6 +340,50 @@ export default function StudentQuizzes() {
           {error}
         </div>
       ) : null}
+
+      <div className="rounded-2xl border border-ink-200/80 bg-white p-4 shadow-card margin-top-4">
+        <h3 className="text-sm font-semibold text-ink-700 mb-3">Search Quizzes</h3>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSearch('');
+            setStatus('all');
+            onSearchQuizzes();
+          }}
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Input
+              label="Semester"
+              value={searchSemester}
+              onChange={(event) => setSearchSemester(event.target.value)}
+              required
+            />
+            <Input
+              label="Section"
+              value={searchSection}
+              onChange={(event) => setSearchSection(event.target.value)}
+              required
+            />
+            <Input
+              label="Subject Name"
+              value={searchSubjectName}
+              onChange={(event) => setSearchSubjectName(event.target.value)}
+              required
+            />
+            <Input
+              label="Teacher Name"
+              value={searchTeacherName}
+              onChange={(event) => setSearchTeacherName(event.target.value)}
+              required
+            />
+          </div>
+          <div className="sm:col-span-2 flex justify-end">
+            <Button type="submit" loading={searchLoading}>
+              {searchLoading ? 'Searching...' : 'Search Quizzes'}
+            </Button>
+          </div>
+        </form>
+      </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-ink-200/80 bg-white shadow-card">

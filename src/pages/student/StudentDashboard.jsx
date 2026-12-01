@@ -344,57 +344,30 @@ export default function StudentDashboard() {
                 <Input label="University" value={user?.university || ''} readOnly hint="From your account" />
                 <Input label="Department" value={user?.department || ''} readOnly hint="From your account" />
                 <Input label="Class" value={user?.class || ''} readOnly hint="From your account" />
-                <Select
+                <Input
                   label="Semester"
                   value={searchForm.semester}
                   onChange={(event) => setSearchForm((current) => ({ ...current, semester: event.target.value }))}
-                  disabled={optionsLoading || options.semesters.length === 0}
                   required
-                >
-                  <option value="">{optionsLoading ? 'Loading…' : 'Select semester'}</option>
-                  {options.semesters.map((semester) => (
-                    <option key={semester} value={semester}>{semester}</option>
-                  ))}
-                </Select>
-                <Select
+                />
+                <Input
                   label="Section"
                   value={searchForm.section}
                   onChange={(event) => setSearchForm((current) => ({ ...current, section: event.target.value }))}
-                  disabled={optionsLoading || options.sections.length === 0}
                   required
-                >
-                  <option value="">{optionsLoading ? 'Loading…' : 'Select section'}</option>
-                  {options.sections.map((section) => (
-                    <option key={section} value={section}>{section}</option>
-                  ))}
-                </Select>
-                <Select
-                  label="Subject name"
+                />
+                <Input
+                  label="Subject Name"
                   value={searchForm.subjectName}
                   onChange={(event) => setSearchForm((current) => ({ ...current, subjectName: event.target.value }))}
-                  disabled={optionsLoading || options.subjects.length === 0}
                   required
-                >
-                  <option value="">{optionsLoading ? 'Loading…' : 'Select subject'}</option>
-                  {options.subjects.map((subject, index) => (
-                    <option key={`${subject.subjectName}-${subject.subjectCode || index}`} value={subject.subjectName}>
-                      {subject.subjectName}
-                      {subject.subjectCode ? ` (${subject.subjectCode})` : ''}
-                    </option>
-                  ))}
-                </Select>
-                <Select
-                  label="Teacher name"
+                />
+                <Input
+                  label="Teacher Name"
                   value={searchForm.teacherName}
                   onChange={(event) => setSearchForm((current) => ({ ...current, teacherName: event.target.value }))}
-                  disabled={optionsLoading || options.teachers.length === 0}
                   required
-                >
-                  <option value="">{optionsLoading ? 'Loading…' : 'Select teacher'}</option>
-                  {options.teachers.map((teacher) => (
-                    <option key={teacher} value={teacher}>{teacher}</option>
-                  ))}
-                </Select>
+                />
                 <Input
                   label="Roll number"
                   value={searchForm.rollNumber}
