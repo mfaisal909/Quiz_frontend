@@ -3,12 +3,13 @@ import axios from 'axios';
 const TOKEN_KEY = 'smartquiz_token';
 
 // Determine API base URL:
-// - In production (no Vite dev server), use VITE_API_TARGET env var
 // - In development with Vite, the proxy handles /api forwarding
+// - In production, use same-origin /api (proxied by Nginx)
+// - Fallback to VITE_API_TARGET if explicitly set
 const isDevelopment = import.meta.env.DEV;
 const apiBaseURL = isDevelopment
-  ? (import.meta.env.VITE_API_URL || '/api')
-  : import.meta.env.VITE_API_TARGET || 'http://127.0.0.1:5001';
+  ? import.meta.env.VITE_API_URL || '/api'
+  : import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
   baseURL: apiBaseURL,
