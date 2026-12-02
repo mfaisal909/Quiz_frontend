@@ -29,15 +29,12 @@ export function AuthProvider({ children }) {
     setUser(nextUser || null);
   }, []);
 
-  const logout = useCallback(
-    ({ silent = false } = {}) => {
-      persistSession(null, null);
-      if (!silent) {
-        toast.info('You have been signed out.', { title: 'Goodbye' });
-      }
-    },
-    [persistSession, toast]
-  );
+  const logout = useCallback(() => {
+    const confirmed = window.confirm('Are you sure you want to sign out?');
+    if (!confirmed) return;
+    persistSession(null, null);
+    toast.success('You have successfully signed out.', { title: 'Goodbye' });
+  }, [persistSession]);
 
   useEffect(() => {
     let cancelled = false;

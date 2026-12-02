@@ -99,7 +99,13 @@ export default function Exam() {
 
   useEffect(() => {
     stopMonitoringRef.current = antiCheat.stopMonitoring;
-  }, [antiCheat.stopMonitoring]);
+
+    if (antiCheat.isFullscreen === false && !submitting) {
+      antiCheat.requestFullscreen().catch(() => {
+        // Browser blocked auto-fullscreen; user will click button manually
+      });
+    }
+  }, [antiCheat.isFullscreen, submitting, attempt?.id]);
 
   const resolveResult = useCallback(
     async (resultId) => {
@@ -680,7 +686,7 @@ export default function Exam() {
         description={
           antiCheat.warning?.auto
             ? 'The examination has been closed by the monitoring system.'
-            : 'A suspicious activity has been recorded for this attempt.'
+            : antiCheat.warning?.message || 'A suspicious activity has been recorded for this attempt.'
         }
         icon={ShieldAlert}
         iconTone="rose"

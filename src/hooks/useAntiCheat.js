@@ -3,12 +3,12 @@ import { attemptApi } from '../api/index.js';
 import { getErrorMessage } from '../api/client.js';
 
 const MESSAGES = {
-  'tab-switch': 'You switched away from the quiz tab.',
+  'tab-switch': 'Warning! You have left the quiz screen. This activity is being monitored.',
   'window-blur': 'The examination window lost focus.',
   'fullscreen-exit': 'You exited fullscreen examination mode.',
   'fullscreen-request-denied': 'Fullscreen examination mode could not be enabled.',
   'copy-attempt': 'You attempted to copy content from the quiz.',
-  'paste-attempt': 'You attempted to paste content into the quiz.',
+  'paste-attempt': 'You attempted to paste external answers into the quiz.',
   other: 'Suspicious examination activity was detected.'
 };
 
